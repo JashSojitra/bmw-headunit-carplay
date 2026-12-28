@@ -90,7 +90,7 @@ Please do not contact me, use one of these 😂
 > **No internet in the car? Fine.** The release zip carries the apps' official packages (folder `packages`, each
 > unchanged, under its own licence, see `packages/README.txt`), and the app checks each one: Install works in the
 > car without internet. Only the app without that folder? Open it once with internet: it gets them by itself. The Apps
-> list says "Ready for the car without internet" when all are there. Only HUD Plus, the **Open** buttons (other
+> list says "Ready for the car without internet" when all are there. Only HUD Plus, NBT Evo ID4, the **Open** buttons (other
 > authors' own programs) and the CIC stick download the first time: click them once at home. (Command line: `NBT-CarPlay.exe prefetch`.)
 
 > **The window (1.2.0):** a menu on the left. Under **Your car**: NBT, NBT EVO, EntryNav2, iDrive 7 / 8 and CIC, each
@@ -443,8 +443,8 @@ The same buttons do it; the app sees which head unit is on the cable.
 
 ![The NBT EVO page](docs/screenshot-nbtevo.png)
 
-- **iDrive 5 or 6 software only.** An NBT EVO with iDrive 4 (software 001.xxx) is recognised, and the app installs
-  nothing on it. For that one there is a separate project, [NBT Evo ID4](#nbt-evo-with-idrive-4-a-separate-project). **Save logs** works there and says which software it has.
+- **iDrive 5 or 6 software only.** An NBT EVO with iDrive 4 is recognised, and the app installs
+  nothing of this on it. For that one there is [NBT Evo ID4](#nbt-evo-with-idrive-4-nbt-evo-id4).
 - Its SSH must already be open, and CarPlay must already work (and the car be coded for apps for its menu). Type the root
   password of your SSH access when asked (none is built in).
 - The app reads the head unit's software and finds it by hash in the project's own list, as the project's installer
@@ -457,17 +457,31 @@ The same buttons do it; the app sees which head unit is on the cable.
 - After the restart: Media/Radio > CarPlay Advanced Settings (every option starts off).
 - **Check**, **Save logs**, **Reboot** and **Uninstall** work there too; Uninstall puts the head unit back as it was.
 
-## NBT EVO with iDrive 4: a separate project
+## NBT EVO with iDrive 4: NBT Evo ID4
 
 [NBT Evo ID4](https://github.com/cars-done/NBT-EVO-ID4-AACP) by Kordoff @ Cars Done puts Android Auto and Apple CarPlay on an **NBT EVO that still has iDrive 4**
-(software `NBTevo_D...` or `NBTevo_E...`), by cable or wireless. It is not part of this app: download it from its author's page, where the
-steps are too. Not for the original NBT, iDrive 5 / 6, CIC or EntryNav2.
+(software `NBTevo_D...` or `NBTevo_E...`), by cable or wireless. Not for the original NBT, iDrive 5 / 6, CIC or EntryNav2: the app looks first
+and installs nothing on those.
 
-- **Very new:** first published on 28 December 2026. Three owners there report CarPlay by cable working with version 1.6. Its author
-  says what is new in 1.7 was only tried on a PC so far, and to take 1.6 to be on the safe side. We have not tried it.
-- SSH must already be open, and you need the root password. Neither installer opens SSH there by itself; two owners in
-  [#8](../../issues/8) did it with the Bavarian SSH client. We have not tried that on iDrive 4.
-- Free for non-commercial use. Questions and problems: on its author's page, please.
+> **Early access, very new.** First published on 28 December 2026. Three owners report CarPlay by cable working with version 1.6; its author
+> calls 1.6 a test version. **We have tried this app's Install and Remove on a simulated head unit only, never in a car.**
+
+**Comes with the version after 1.3.1.** Until that is out, use the installer on its author's page.
+
+1. SSH must already be open, and you need the root password. The app does not open SSH on iDrive 4; two owners in
+   [#8](../../issues/8) did it with the Bavarian SSH client. We have not tried that.
+2. Stand still, battery good, ignition on, laptop with internet (the package is downloaded on click, it is not in the release zip).
+3. **NBT EVO** page > **Check**, then **Install** on the row **NBT Evo ID4**. The head unit restarts at the end: about a minute without
+   screen, parking sensors and camera.
+4. Pair the phone with the car's Bluetooth, then Multimedia > **Android Auto** or **Apple CarPlay** > Open. Wireless needs the car's own
+   Wi-Fi antenna: if it stops after seconds, set Connection to the cable.
+
+- What the app does: the official 1.6 files (sha256 checked) are copied next to the old ones and read back, only then switched over, then
+  read once more. A pulled cable while copying changes nothing. They go into two folders of their own; nothing of BMW's is changed.
+- Reported on software `NBTevo_D15252I`, `NBTevo_E15351B`, `NBTevo_E15413A`, `NBTevo_E16202A` and `NBTevo_E16382A`. On any other the first
+  Install stops and says so; a second click goes on, at your own risk.
+- **Remove** stops both, puts the car's hotspot settings back and deletes the two folders. Then turn the ignition off and on.
+- Free for non-commercial use. Command line: `NBT-CarPlay.exe install --app id4`.
 
 ## NBT EVO head units (iDrive 5 / 6): Android Auto
 
@@ -504,6 +518,7 @@ release, checked and never changed; **Install** puts it on, **Remove** takes it 
 | App | Head unit | What it does | After install |
 |---|---|---|---|
 | [myNBT Apps](https://github.com/Kammelleon/myNBT-iD4-Apps) by Kammelleon | NBT (iDrive 4) | Performance dashboard, acceleration timer, trip and fuel, G-Force, temperatures, boost and torque, tuning health, fault codes (read and clear), xDrive on / off (parked, in P). Needs `REMOTE_HMI` and `TERMINAL_UI` coded. | **Open app manager** opens its author's own manager (checked, unchanged): Auto-connect, root password, Connect, pick an app, Install, Restart NBT, ignition on for 2 minutes. Then **Vehicle information** in iDrive. Leave its **Android Auto and CarPlay** alone: it would replace the CarPlay installed here. |
+| [NBT Evo ID4](https://github.com/cars-done/NBT-EVO-ID4-AACP) by Kordoff @ Cars Done | NBT EVO with **iDrive 4** only | Android Auto and Apple CarPlay, by cable or wireless. Very new. | [How](#nbt-evo-with-idrive-4-nbt-evo-id4) |
 | [HUD Plus](https://github.com/LeongKY/HUD-Plus) by LeongKY | NBT EVO with the factory HUD | More head-up display pages: shift light, navigation, driving data. The HUD layout (wide F15 or F30) is found by itself. Tested on X5 F15 and 3 Series F30. | My Vehicle > HUD Plus > tick **HUD+ Enable**. Untick it before you update or remove. |
 | [ID6 Apps](https://github.com/CalgonDD/Custom-ID6-Apps) by CalgonDD | NBT EVO, iDrive 6 | 18 apps in 36 looks: boost, shift light, temperatures, tyres, fault codes, service history, 0-100 timer and more. | **Open installer** opens its author's own installer (checked, unchanged): Find car, add your apps, Install, restart iDrive with the volume knob. About 780 MB the first time: click it once at home. Leave **Strobe** (MStrobe) and **MApps** off: they flash the car's outside lights. **xDrive** and **DPF** are test versions that change things on the car (xDrive, particle filter) and were never tried on a car they are made for. |
 | [BoostDeck](https://github.com/CallMeLewis/EntryNav-Apps) by CallMeLewis | EntryNav2 | Eight live engine readings (boost, air-fuel ratio, temperatures). Made on a B58. | My Vehicle > BoostDeck |
@@ -657,7 +672,7 @@ car and SSH by itself and says which one it is (E11 to E15).
 | E18 | The connection dropped, or is only now ready | Ignition on, wait until iDrive has started, same button again |
 | E19 | The restart did not go through | Hold the head unit's power button about 30 seconds. No reaction? Lock the car, key away, 10 to 30 minutes |
 | E20 | This head unit cannot run the NBT package | Click Check and use the apps for your head unit |
-| E21 | NBT EVO without iDrive 5 / 6 software | No app here for it; iDrive 4: see the [separate project](#nbt-evo-with-idrive-4-a-separate-project) |
+| E21 | NBT EVO without iDrive 5 / 6 software | iDrive 4: pick [NBT Evo ID4](#nbt-evo-with-idrive-4-nbt-evo-id4); the other rows need iDrive 5 or 6 |
 | E22 | A head unit this app does not know | Wait 2 minutes, Check again; otherwise no app here for it |
 | E23 | Too early to tell NBT from NBT EVO | Wait 2 minutes, try again |
 | E24 | The app is for another head unit | Click Check, take one from your head unit's list |

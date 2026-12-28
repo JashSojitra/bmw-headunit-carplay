@@ -148,6 +148,18 @@ Each is its project's official release, checked against its sha256 and never cha
   its menu plugin (`src/hudplus_plugin.cpp`, `libHUDPlus.so`) is under the PolyForm Noncommercial License 1.0.0.
   Required Notice: Copyright 2026 nbtevo-carplay-advanced contributors.
   Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto).
+- NBT Evo ID4 by Kordoff @ Cars Done (<https://github.com/cars-done/NBT-EVO-ID4-AACP>), release v1.6-pre-release,
+  `NBT-Evo-ID4-1.6-pre-release-manual.zip`, sha256 `f7fe01e9e6e42622fd51430bdb3c8e0efb2bc57a392c57a61e7e831a5c159716`.
+  Downloaded on click, not in the release zip. Android Auto and the menu entries: PolyForm Noncommercial License 1.0.0 (free of
+  charge; never sold or bundled with anything sold); CarPlay (`nbt-carplay`): GPL-3.0-only. The licences, `NOTICE.md` and all
+  credits are inside the zip, the source is that repository at the release's tag.
+  `src/evoid4.rs` in this program is a Rust rewrite of the steps of its Windows installer (`installer/headunit.py`,
+  GPL-3.0-only, Copyright (C) 2026 Kordoff @ Cars Done), changed in December 2026.
+  Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto).
+  Required Notice: Copyright (c) 2026 Valentin Radu <valentin.radu@valinet.ro>.
+  Required Notice: Copyright (c) 2026 Rainer Tok.
+  Required Notice: Copyright (c) 2026 JayJay3071 and the NBT Android Auto contributors.
+  Required Notice: Copyright (c) 2026 the NBT Android Auto contributors.
 - BoostDeck, ShiftDeck and Engine Fault Codes from EntryNav-Apps by CallMeLewis
   (<https://github.com/CallMeLewis/EntryNav-Apps>), release v0.1.3, each its own `*-0.1.3-armhf.tar`, installed by its
   own `setup.sh`. MIT License (Copyright (c) 2026 ID6 Apps contributors; full text in `packages/README.txt`).

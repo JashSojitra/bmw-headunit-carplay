@@ -29,6 +29,7 @@ const ENCARPLAY: &str = "https://github.com/oguzkarcan/EntryNav2-CarPlay";
 const NBTEVO: &str = "https://github.com/st1ng/nbtevo-carplay-advanced";
 const NBTAAD: &str = "https://github.com/Sq00ky/Supra-iDrive6-Android-Auto";
 const HUDPLUS: &str = "https://github.com/LeongKY/HUD-Plus";
+const EVOID4: &str = "https://github.com/cars-done/NBT-EVO-ID4-AACP";
 const MYNBT: &str = "https://github.com/Kammelleon/myNBT-iD4-Apps";
 const ID6APPS: &str = "https://github.com/CalgonDD/Custom-ID6-Apps";
 const ADAPTER_CIC: &str = "https://www.tp-link.com/us/home-networking/usb-adapter/archer-t2ub-nano/";
@@ -196,6 +197,7 @@ fn about(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
                     ("Xayanix", "NBT-Evo SSH Unlocker, with permission", EVO_SSH),
                     ("Bavarian SSH Client's author", "Bavarian SSH Client (free)", BAVSSH),
                     ("LeongKY", "HUD Plus", HUDPLUS),
+                    ("Kordoff @ Cars Done", "NBT Evo ID4: Android Auto and CarPlay on iDrive 4", EVOID4),
                     ("CalgonDD", "ID6 Apps", ID6APPS),
                 ][..]),
                 ("EntryNav2", &[
@@ -1606,6 +1608,7 @@ impl eframe::App for App {
                     let t = match action {
                         "install" => "Done. The head unit is restarting: keep the ignition on 2 minutes.",
                         "uninstall" if log.contains("nothing to remove") => "Not installed: nothing to remove.",
+                        "uninstall" if log.contains("NBT Evo ID4 removed") => "Removed. Now turn the ignition off, wait until the screen is dark, then on again.",
                         "uninstall" => "Removed. The head unit is restarting.",
                         "reboot" => "The head unit is restarting.",
                         "logs" => "Logs saved: the file is named in the details below.",
@@ -1944,7 +1947,7 @@ const EARLY: &str = "Early access: not yet tested on iDrive 6/7";
 const IDRIVE7_APPS: &str = "https://github.com/cauliflowermossgrape/idrive7-apps";
 const MGU_STORE: &str = "https://github.com/robertnisipeanu/mgu-store";
 
-static APPS: [AppEntry; 26] = [
+static APPS: [AppEntry; 27] = [
     app!("app-nbt", Nbt, "CarPlay + Android Auto", "valinet, JayJay3071, nanaisu (nbt-aacp)", UPSTREAM,
         "Apple CarPlay and Android Auto on the NBT screen, by cable or wireless, with the iDrive knob and the steering-wheel buttons.",
         "Coding: REMOTE_HMI on in HU_NBT (TERMINAL_UI too if your NBT has it, never forced). After Install the NBT restarts: keep the ignition on \
@@ -2009,6 +2012,14 @@ static APPS: [AppEntry; 26] = [
         firewall rule for it; Remove takes them off and puts the firewall file back as it was. One of CarPlay Advanced and \
         Android Auto at a time.",
         new: true, android_auto: true),
+    app!("app-evo-id4", Evo, "NBT Evo ID4 (iDrive 4 only)", "Kordoff @ Cars Done (NBT-EVO-ID4-AACP)", EVOID4,
+        "For an NBT EVO that still has iDrive 4: Android Auto and Apple CarPlay, by cable or wireless. Very new.",
+        "The app checks that it really is iDrive 4 and installs nothing on any other. SSH must be open. After Install the head unit \
+        restarts: about a minute without screen, parking sensors and camera, so stand still. Then pair the phone with the car's \
+        Bluetooth: Multimedia > Android Auto or Apple CarPlay > Open. Wireless needs the car's own Wi-Fi antenna. It adds two folders \
+        of its own, nothing of BMW's is changed; Remove takes them off, then ignition off and on. Its author calls 1.6 a test \
+        version; three owners reported CarPlay by cable working with it. We have tried it on a simulated head unit only.",
+        new: true, app: Some(crate::evoid4::APP)),
     app!("app-evo-hud", Evo, "HUD Plus", "LeongKY (HUD Plus)", HUDPLUS,
         "More head-up display pages: shift light, navigation and driving data. Cars with the factory HUD.",
         "Tested on X5 F15 and 3 Series F30; the HUD layout is found by itself. After Install iDrive restarts by itself: \
@@ -2116,7 +2127,7 @@ impl Unit {
     }
     fn years(self) -> &'static str {
         match self {
-            Unit::Nbt => "iDrive 4, 2013 to 2016", Unit::Evo => "iDrive 5 and 6, 2016 to 2019",
+            Unit::Nbt => "iDrive 4, 2013 to 2016", Unit::Evo => "iDrive 5 and 6, 2016 to 2019; some iDrive 4",
             Unit::EntryNav2 => "iDrive 6 Entry, F and G series", Unit::Mgu => "most G series from 2019",
         }
     }
@@ -2133,7 +2144,7 @@ impl Unit {
             ],
             Unit::Evo => &[
                 "1. Windows laptop on its charger, ENET cable to the car's OBD port. Car battery good, ignition ON, iDrive fully started.",
-                "2. Only for cars where CarPlay ALREADY works: this does NOT activate CarPlay.",
+                "2. iDrive 5 and 6: only for cars where CarPlay ALREADY works, this does NOT activate CarPlay. iDrive 4: NBT Evo ID4 only.",
                 "3. CarPlay Advanced Settings or Android Auto, one of them at a time: to change, click Remove on the one that is on first.",
                 "4. SSH must be open: the first two rows turn it on; then type its root password above.",
             ],
@@ -2254,7 +2265,7 @@ mod tests {
         use super::{Unit, APPS, EARLY};
         // every NBT EVO, EntryNav2 and iDrive 7/8 row says it; the original NBT's rows do not
         assert!(APPS.iter().all(|a| a.early() == (a.unit != Unit::Nbt)));
-        assert_eq!(APPS.iter().filter(|a| a.early()).count(), 20);
+        assert_eq!(APPS.iter().filter(|a| a.early()).count(), 21);
         let readme = include_str!("../README.md");
         assert!(readme.matches(EARLY).count() >= 6, "the README names the early-access line at the top and in each iDrive 6/7 section");
     }

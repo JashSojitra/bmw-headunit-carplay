@@ -13,6 +13,7 @@
 mod cic;
 mod encarplay;
 mod evoaa;
+mod evoid4;
 mod entrynav2;
 mod extras;
 mod gui;
@@ -1422,8 +1423,8 @@ fn parse(args: Vec<String>, exe_dir: PathBuf) -> R<Opts> {
             "--key" => o.cert_key = Some(PathBuf::from(val("--key")?)),
             "--rhd" => o.rhd = true,
             "--app" => o.app = Some(match val("--app")?.to_lowercase().as_str() {
-                a @ ("hudplus" | "boostdeck" | "shiftdeck" | "engine-codes") => a.to_string(),
-                _ => return Err("--app must be hudplus, boostdeck, shiftdeck or engine-codes".into()),
+                a @ ("hudplus" | "boostdeck" | "shiftdeck" | "engine-codes" | evoid4::APP) => a.to_string(),
+                _ => return Err("--app must be hudplus, id4, boostdeck, shiftdeck or engine-codes".into()),
             }),
             "--for" => o.for_unit = Some(match val("--for")?.to_lowercase().as_str() {
                 u @ ("nbt" | "evo" | "entrynav2") => u.to_string(),
@@ -2206,6 +2207,9 @@ fn run(o: &Opts) -> R<()> {
         }
         Ok(())
     };
+    if o.app.as_deref() == Some(evoid4::APP) {
+        return if evoid4::here(&first)? { evoid4::run(o, &first) } else { Err(evoid4::NOT_ID4.into()) };
+    }
     if entrynav2::detect(&first)? {
         nbt_only()?;
         for_unit("entrynav2")?;
@@ -2219,6 +2223,8 @@ fn run(o: &Opts) -> R<()> {
         return if carplay { encarplay::run(o, &first) } else { entrynav2::run(o, &first) };
     }
     let evo = match nbtevo::detect(&first) {
+        // iDrive 4: Check, Save logs and Reboot without a pick are NBT Evo ID4's, the one app for it
+        Err(e) if e.starts_with(nbtevo::NO_ID5) && matches!(o.action.as_str(), "check" | "logs" | "reboot") && evoid4::here(&first)? => return evoid4::run(o, &first),
         // the refusals ask for Save logs: it must work on exactly those head units
         Err(e) if o.action == "logs" && !e.starts_with(LINK) => return nbtevo::save_unknown(&first, &e),
         r => r?,
@@ -2411,8 +2417,8 @@ pub(crate) fn explain(e: &str) -> (u16, &'static str) {
          it sleep about 15 minutes. When the status above says port 22, click Fix again.")
     } else if e.starts_with(nbtevo::NO_ID5) {
         (21, "Nothing is wrong with the car or the cable. iDrive only just started? Wait 2 minutes and click Check again. The same \
-         answer? This app has nothing for this software, and nothing on the head unit changed. For an NBT EVO with iDrive 4 there is a \
-         separate, very new project by Cars Done: github.com/cars-done/NBT-EVO-ID4-AACP")
+         answer? This app is not for this software, and nothing on the head unit changed. For an NBT EVO with iDrive 4 pick \
+         NBT Evo ID4 in the NBT EVO list.")
     } else if e.starts_with(nbtevo::ODD) {
         (22, "iDrive only just started? Wait 2 minutes and click Check. The same answer? This app does not know this head unit, so it \
          installs nothing on it: nothing on it changed.")
@@ -2482,7 +2488,7 @@ pub(crate) fn explain(e: &str) -> (u16, &'static str) {
     } else if starts("Cancelled") {
         (39, "You said no, so nothing was done. Click the button again if you do want it.")
     } else if starts("The controller log shows") || starts("No iDrive controller log") || has("CarPlay is not installed") || has("never tested together")
-        || starts("Another add-on") || has("(no fallback)") || has("Install with SRM") {
+        || starts("Another add-on") || has("(no fallback)") || has("Install with SRM") || has("click Install once more") {
         (39, AS_SAID)
     } else if has("needs Python") {
         (43, AS_SAID)
@@ -2607,12 +2613,12 @@ mod tests {
         }
         assert_eq!(super::explain(&format!("{} x", super::KEY_MISMATCH)).0, 17);
     }
-    /// Every child process goes through system_cmd (no console) or is the GUI's own job run, which sets the flag itself.
+    /// Every child process goes through system_cmd (no console) or is the GUI's own job run, which sets the flag itself, or the window opening itself once more (DirectX): no console either.
     #[test]
     fn no_child_flashes_a_console() {
         let (main, gui, radxa) = (include_str!("main.rs"), include_str!("gui.rs"), include_str!("radxa.rs"));
         let n = |s: &str| s.matches(concat!("Command", "::new(")).count();
-        assert_eq!((n(main), n(gui), n(radxa)), (1, 1, 0), "a new Command::new: use system_cmd or set CREATE_NO_WINDOW");
+        assert_eq!((n(main), n(gui), n(radxa)), (1, 2, 0), "a new Command::new: use system_cmd or set CREATE_NO_WINDOW");
         assert!(gui.contains("cmd.creation_flags(CREATE_NO_WINDOW)"));
         assert_eq!(super::system_cmd(r"System32\arp.exe").get_program().to_string_lossy().to_lowercase(),
             format!(r"{}\system32\arp.exe", std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into())).to_lowercase());
@@ -2780,7 +2786,7 @@ mod tests {
     /// the app answers by itself: no text sends the person to someone, and the README lists every code
     #[test]
     fn no_error_sends_people_away_and_every_code_is_listed() {
-        let src = [include_str!("main.rs"), include_str!("gui.rs"), include_str!("nbtevo.rs"), include_str!("evoaa.rs"), include_str!("entrynav2.rs"), include_str!("encarplay.rs"),
+        let src = [include_str!("main.rs"), include_str!("gui.rs"), include_str!("nbtevo.rs"), include_str!("evoaa.rs"), include_str!("evoid4.rs"), include_str!("entrynav2.rs"), include_str!("encarplay.rs"),
                    include_str!("extras.rs"), include_str!("wireless.rs"), include_str!("radxa.rs"), include_str!("sshopen.rs"), include_str!("cic.rs")].concat();
         for away in [["support", " at esysmax"].concat(), ["send", " the file"].concat(), ["send", " the zip"].concat(), ["Ask", " at {}"].concat(), ["ask for", " yours"].concat()] {
             assert!(!src.contains(&away), "{away}");
