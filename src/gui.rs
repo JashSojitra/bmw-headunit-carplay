@@ -1747,6 +1747,36 @@ fn secret(ui: &mut egui::Ui, text: &mut String, hint: &str, width: f32, show: &m
     });
 }
 
+#[cfg(windows)]
+#[link(name = "user32")]
+extern "system" {
+    fn MessageBoxW(owner: *mut u8, text: *const u16, title: *const u16, kind: u32) -> i32;
+}
+
+/// set for the second try: the window with DirectX, after OpenGL could not open it (holds OpenGL's error)
+const DIRECTX: &str = "NBT_WINDOW_DIRECTX";
+
+/// the window did not open with OpenGL: try once more with DirectX, which every Windows 10 / 11 has (a program of its
+/// own, as a window loop starts only once in each). Not there either: say so, never just end.
+fn no_window(gl: &str) {
+    let mut why = gl.to_string();
+    if let Ok(first) = std::env::var(DIRECTX) {
+        why = format!("OpenGL: {first}\nDirectX: {gl}");
+    } else {
+        // waits for it, so the "one window at a time" guard stays held
+        match std::env::current_exe().and_then(|e| std::process::Command::new(e).env(DIRECTX, gl.replace('\0', " ")).status()) {
+            Ok(_) => return, // it opened, or it said why not
+            Err(e) => why = format!("{why}\nDirectX: {e}"),
+        }
+    }
+    #[cfg(windows)]
+    if crate::test_hook("NBT_GUI_SHOT").is_none() {
+        let wide = |s: &str| s.encode_utf16().filter(|c| *c != 0).chain([0]).collect::<Vec<u16>>();
+        let text = wide(&format!("The window could not open on this PC.\n\nWhat to do: install the newest graphics driver from your laptop's maker, restart Windows and try again. If you use Remote Desktop, start the app on the laptop itself.\n\n{why}"));
+        unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), wide("NBT CarPlay").as_ptr(), 0x10) }; // MB_ICONERROR
+    }
+}
+
 /// one window at a time: two installs at once would write the same files
 fn first_instance() -> bool {
     #[cfg(windows)]
@@ -1760,7 +1790,7 @@ fn first_instance() -> bool {
 }
 
 pub fn run(exe_dir: PathBuf) {
-    if crate::test_hook("NBT_GUI_SHOT").is_none() && !first_instance() { // test pictures run next to an open window
+    if std::env::var_os(DIRECTX).is_none() && crate::test_hook("NBT_GUI_SHOT").is_none() && !first_instance() { // test pictures run next to an open window
         return; // the window is already open
     }
     // left by a job that was ended by force: such a file can hold the Wi-Fi
@@ -1801,6 +1831,11 @@ pub fn run(exe_dir: PathBuf) {
     let shot = app.shot.as_ref().map(|s| s.0.with_extension("err"));
     let test = test || shot.is_some();
     let options = eframe::NativeOptions { viewport: options.viewport.with_active(!test), ..options };
+    let directx = std::env::var_os(DIRECTX).is_some();
+    let options = eframe::NativeOptions { renderer: if directx { eframe::Renderer::Wgpu } else { eframe::Renderer::Glow }, ..options };
+    if !directx && crate::test_hook("NBT_GUI_NOGL").is_some() {
+        return no_window("test: no OpenGL");
+    }
     let r = eframe::run_native(
         TITLE,
         options,
@@ -1816,8 +1851,11 @@ pub fn run(exe_dir: PathBuf) {
             Ok(Box::new(app))
         }),
     );
-    if let (Err(e), Some(f)) = (r, shot) {
-        let _ = std::fs::write(f, e.to_string()); // tests: why no picture came
+    if let Err(e) = r {
+        if let Some(f) = shot {
+            let _ = std::fs::write(f, e.to_string()); // tests: why no picture came
+        }
+        no_window(&e.to_string());
     }
 }
 

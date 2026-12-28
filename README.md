@@ -11,7 +11,10 @@ Fault Codes, and the mgu Store with every iDrive 7 / 8 app): [see the list](#mor
 
 Free for everyone: no licence, no account.
 
-> **New in 1.3.0:** the newest CarPlay + Android Auto for the original NBT (2026.12.25.154, by valinet, JayJay3071 and nanaisu).
+> **New in 1.3.1:** on some laptops the app closed at once without a word ([#83](../../issues/83)). It now tries a second way to open its
+> window (DirectX instead of OpenGL), and says what is wrong if that fails too. By esysmax. Nothing changes in the car.
+>
+> **From 1.3.0:** the newest CarPlay + Android Auto for the original NBT (2026.12.25.154, by valinet, JayJay3071 and nanaisu).
 > - **Wireless is built in**, for iPhone and Android, with five USB Wi-Fi sticks: [which ones and how](#wireless-on-the-original-nbt-experimental). The old wireless add-on comes off by itself.
 > - **iPhone on the cable:** the package's authors fixed iPhones that dropped off before "Trust".
 > - **After the update tick your phone once** in the car: [how](#carplay-stays-away-after-an-update-nbt). Your settings stay, and the version before stays next to the new one.
