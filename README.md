@@ -465,7 +465,8 @@ steps are too. Not for the original NBT, iDrive 5 / 6, CIC or EntryNav2.
 
 - **Very new:** first published on 28 December 2026. Three owners there report CarPlay by cable working with version 1.6. Its author
   says what is new in 1.7 was only tried on a PC so far, and to take 1.6 to be on the safe side. We have not tried it.
-- SSH must already be open, and you need the root password. Neither app opens SSH on this head unit.
+- SSH must already be open, and you need the root password. Neither installer opens SSH there by itself; two owners in
+  [#8](../../issues/8) did it with the Bavarian SSH client. We have not tried that on iDrive 4.
 - Free for non-commercial use. Questions and problems: on its author's page, please.
 
 ## NBT EVO head units (iDrive 5 / 6): Android Auto
