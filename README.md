@@ -11,6 +11,9 @@ Fault Codes, and the mgu Store with every iDrive 7 / 8 app): [see the list](#mor
 
 Free for everyone: no licence, no account.
 
+> **New in 1.3.2: NBT EVO with iDrive 4.** Android Auto and Apple CarPlay with NBT Evo ID4 by Kordoff @ Cars Done
+> ([how](#nbt-evo-with-idrive-4-nbt-evo-id4)). Very new: this app's install of it was tried on a simulated head unit only, not in a car.
+>
 > **New in 1.3.1:** on some laptops the app closed at once without a word ([#83](../../issues/83)). It now tries a second way to open its
 > window (DirectX instead of OpenGL), and says what is wrong if that fails too. By esysmax. Nothing changes in the car.
 >
@@ -465,8 +468,6 @@ and installs nothing on those.
 
 > **Early access, very new.** First published on 28 December 2026. Three owners report CarPlay by cable working with version 1.6; its author
 > calls 1.6 a test version. **We have tried this app's Install and Remove on a simulated head unit only, never in a car.**
-
-**Comes with the version after 1.3.1.** Until that is out, use the installer on its author's page.
 
 1. SSH must already be open, and you need the root password. The app does not open SSH on iDrive 4; two owners in
    [#8](../../issues/8) did it with the Bavarian SSH client. We have not tried that.
