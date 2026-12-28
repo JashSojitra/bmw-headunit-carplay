@@ -2411,7 +2411,8 @@ pub(crate) fn explain(e: &str) -> (u16, &'static str) {
          it sleep about 15 minutes. When the status above says port 22, click Fix again.")
     } else if e.starts_with(nbtevo::NO_ID5) {
         (21, "Nothing is wrong with the car or the cable. iDrive only just started? Wait 2 minutes and click Check again. The same \
-         answer? There is no app here for this head unit's software, and nothing on it changed.")
+         answer? This app has nothing for this software, and nothing on the head unit changed. For an NBT EVO with iDrive 4 there is a \
+         separate, very new project by Cars Done: github.com/cars-done/NBT-EVO-ID4-AACP")
     } else if e.starts_with(nbtevo::ODD) {
         (22, "iDrive only just started? Wait 2 minutes and click Check. The same answer? This app does not know this head unit, so it \
          installs nothing on it: nothing on it changed.")

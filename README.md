@@ -443,8 +443,8 @@ The same buttons do it; the app sees which head unit is on the cable.
 
 ![The NBT EVO page](docs/screenshot-nbtevo.png)
 
-- **iDrive 5 or 6 software only.** An NBT EVO with iDrive 4 (software 001.xxx) is recognised, and the app says that nothing
-  here is for it yet. **Save logs** works there and says which software it has.
+- **iDrive 5 or 6 software only.** An NBT EVO with iDrive 4 (software 001.xxx) is recognised, and the app installs
+  nothing on it. For that one there is a separate project, [NBT Evo ID4](#nbt-evo-with-idrive-4-a-separate-project). **Save logs** works there and says which software it has.
 - Its SSH must already be open, and CarPlay must already work (and the car be coded for apps for its menu). Type the root
   password of your SSH access when asked (none is built in).
 - The app reads the head unit's software and finds it by hash in the project's own list, as the project's installer
@@ -456,6 +456,17 @@ The same buttons do it; the app sees which head unit is on the cable.
   fails. A copy of the one system file it changes (`/bin/start_screen.sh`, one line) is also kept on the laptop.
 - After the restart: Media/Radio > CarPlay Advanced Settings (every option starts off).
 - **Check**, **Save logs**, **Reboot** and **Uninstall** work there too; Uninstall puts the head unit back as it was.
+
+## NBT EVO with iDrive 4: a separate project
+
+[NBT Evo ID4](https://github.com/cars-done/NBT-EVO-ID4-AACP) by Kordoff @ Cars Done puts Android Auto and Apple CarPlay on an **NBT EVO that still has iDrive 4**
+(software `NBTevo_D...` or `NBTevo_E...`), by cable or wireless. It is not part of this app: download it from its author's page, where the
+steps are too. Not for the original NBT, iDrive 5 / 6, CIC or EntryNav2.
+
+- **Very new:** first published on 28 December 2026. Three owners there report CarPlay by cable working with version 1.6. Its author
+  says what is new in 1.7 was only tried on a PC so far, and to take 1.6 to be on the safe side. We have not tried it.
+- SSH must already be open, and you need the root password. Neither app opens SSH on this head unit.
+- Free for non-commercial use. Questions and problems: on its author's page, please.
 
 ## NBT EVO head units (iDrive 5 / 6): Android Auto
 
@@ -645,7 +656,7 @@ car and SSH by itself and says which one it is (E11 to E15).
 | E18 | The connection dropped, or is only now ready | Ignition on, wait until iDrive has started, same button again |
 | E19 | The restart did not go through | Hold the head unit's power button about 30 seconds. No reaction? Lock the car, key away, 10 to 30 minutes |
 | E20 | This head unit cannot run the NBT package | Click Check and use the apps for your head unit |
-| E21 | NBT EVO without iDrive 5 / 6 software | No app here for it |
+| E21 | NBT EVO without iDrive 5 / 6 software | No app here for it; iDrive 4: see the [separate project](#nbt-evo-with-idrive-4-a-separate-project) |
 | E22 | A head unit this app does not know | Wait 2 minutes, Check again; otherwise no app here for it |
 | E23 | Too early to tell NBT from NBT EVO | Wait 2 minutes, try again |
 | E24 | The app is for another head unit | Click Check, take one from your head unit's list |
