@@ -1950,7 +1950,7 @@ const MGU_STORE: &str = "https://github.com/robertnisipeanu/mgu-store";
 static APPS: [AppEntry; 27] = [
     app!("app-nbt", Nbt, "CarPlay + Android Auto", "valinet, JayJay3071, nanaisu (nbt-aacp)", UPSTREAM,
         "Apple CarPlay and Android Auto on the NBT screen, by cable or wireless, with the iDrive knob and the steering-wheel buttons.",
-        "Coding: REMOTE_HMI on in HU_NBT (TERMINAL_UI too if your NBT has it, never forced). After Install the NBT restarts: keep the ignition on \
+        "Coding: REMOTE_HMI on in HU_NBT. Leave TERMINAL_UI as it is: switching it on turned the iDrive screen black in some cars. After Install the NBT restarts: keep the ignition on \
         2 minutes. Then tick your phone once, also after an update: phone into the armrest USB port (iPhone unlocked, tap Trust), hold BACK, press OPTION, \
         Settings > Connections > Wired. It adds its own program files; BMW's software stays as it is, and an older version stays \
         next to the new one. Remove takes its files off and restarts the NBT."),
@@ -1964,7 +1964,7 @@ static APPS: [AppEntry; 27] = [
         new: true, buy: Some(("Get the Wi-Fi stick: TP-Link Archer T3U Nano (AC1300)", ADAPTER)), btn: Btn::BuiltIn),
     app!("app-nbt-mynbt", Nbt, "myNBT Apps (pick yours)", "Kammelleon (myNBT-iD4-Apps)", MYNBT,
         "Apps under Vehicle information: performance dashboard, acceleration timer, trip and fuel, G-Force, temperatures, boost, tuning health, fault codes, xDrive.",
-        "Coding: REMOTE_HMI and TERMINAL_UI on in HU_NBT. Opens its author's own app manager on this laptop (checked, unchanged). In it: \
+        "Coding: REMOTE_HMI on in HU_NBT; leave TERMINAL_UI as it is. Opens its author's own app manager on this laptop (checked, unchanged). In it: \
         Auto-connect finds the head unit, type its root password, Connect, pick an app, Install, Restart NBT; ignition on for 2 minutes \
         after that. Apps come off in the same manager. Leave its \"Android Auto and CarPlay\" alone: it would replace the CarPlay \
         installed here. Not yet tried by us next to our CarPlay.",
@@ -2138,7 +2138,7 @@ impl Unit {
                 "1. Windows laptop on its charger, ENET cable from the laptop to the car's OBD port.",
                 "2. Car battery good (or a charger on it), ignition ON, iDrive fully started.",
                 "3. SSH open: the NBT Open SSH page (HU Tool unlock file on a USB stick in the NBT's USB port, armrest), or FeatureInstaller (FC).",
-                "4. Coding: REMOTE_HMI on in HU_NBT (E-Sys; save the old coding first). TERMINAL_UI too if your NBT has it: some work without it. Never force it.",
+                "4. Coding: REMOTE_HMI on in HU_NBT (E-Sys; save the old coding first). Leave TERMINAL_UI as it is: switching it on turned the iDrive screen black in some cars.",
                 "5. Click Check first, then Install on your app. Keep the ignition on 2 minutes after the restart.",
                 "6. Stick out, iPhone in (unlocked), tap Trust. First connection up to 3 minutes.",
             ],

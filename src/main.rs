@@ -594,6 +594,16 @@ pub(crate) fn parse_df_avail(out: &str) -> Option<u64> {
     f[f.len() - 3].parse().ok()
 }
 
+/// Free KB for root on an EntryNav2's flash: ext4 keeps blocks for root that df's "available" leaves out, so a unit with
+/// 60 MB free says 0 (issues 35, 72, 80). We write as root: size minus used counts, as the package's own install.sh does.
+pub(crate) fn parse_df_free(out: &str) -> Option<u64> {
+    let avail = parse_df_avail(out)?;
+    let f: Vec<&str> = out.lines().rev().find(|l| !l.trim().is_empty())?.split_whitespace().collect();
+    let kb = |back: usize| f.len().checked_sub(back).and_then(|i| f[i].parse::<u64>().ok());
+    let root = kb(5).zip(kb(4)).map_or(0, |(size, used)| size.saturating_sub(used));
+    Some(avail.max(root))
+}
+
 /// a second check after the NBT EVO one, on the NBT way's own reads: QNX, and no part of an iDrive 5 / 6 unit
 fn nbt_family(out: &str) -> R<()> {
     if !out.lines().any(|l| l.trim() == "QNX") {
@@ -1073,7 +1083,7 @@ fn check(nbt: &Nbt, on_stick: bool) -> R<()> {
         todo.push("an install or uninstall of the authors' own installer waits for the next start: reboot the head unit once".into());
     }
     match (running, line("BOOTED ")) {
-        (None, _) => todo.push("no slot started this boot: click Reboot head unit once (ignition off and on is not enough). Still this after a reboot? iDrive does not load CarPlay: code HU_NBT REMOTE_HMI = aktiv (E-Sys MAX or any coding tool; save the old coding first), reboot; TERMINAL_UI = aktiv too if your NBT has it, but never force it; still nothing: add 6NR to the FA and code HU_NBT again".into()),
+        (None, _) => todo.push("no slot started this boot: click Reboot head unit once (ignition off and on is not enough). Still this after a reboot? iDrive does not load CarPlay: code HU_NBT REMOTE_HMI = aktiv (E-Sys MAX or any coding tool; save the old coding first), reboot; leave TERMINAL_UI as it is; still nothing: add 6NR to the FA and code HU_NBT again".into()),
         (Some(r), Some(b)) => {
             let installed = line(&format!("SLOT_{r}")).unwrap_or("").split_whitespace().next().unwrap_or("");
             if r != selected || (!installed.is_empty() && !b.contains(installed)) {
@@ -2629,6 +2639,13 @@ mod tests {
     fn df_parse() {
         assert_eq!(parse_df_avail("Filesystem 1K-blocks Used Available Use% Mounted on\n/dev/hd0t178 2048000 900000 1148000 44% /var\n"), Some(1148000));
         assert_eq!(parse_df_avail("Filesystem 1k-blocks Used Available Capacity Mounted on\n/dev/a-very-long-name\n  2048000 900000 1148000 44% /var\n"), Some(1148000));
+        // two real EntryNav2 units that said 0 MB (issue 72 and the CarPlay project's issue 90), and one that is really full
+        let en = "Filesystem           1K-blocks      Used Available Use% Mounted on\n/dev/root              4932636   4871600         0 100% /\n";
+        assert_eq!(parse_df_free(en), Some(61036));
+        assert_eq!(parse_df_free(&en.replace("4871600", "4664236")), Some(268400));
+        assert_eq!(parse_df_free(&en.replace("4871600", "4932636")), Some(0));
+        assert_eq!(parse_df_free("Filesystem 1K-blocks Used Available Use% Mounted on\n/dev/a-very-long-name\n  4932636 4871600 0 100% /\n"), Some(61036));
+        assert_eq!(parse_df_free("df: not found"), None);
         assert_eq!(parse_df_avail("df: not found"), None);
         assert_eq!(parse_df_avail(""), None);
     }

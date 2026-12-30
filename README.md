@@ -11,10 +11,19 @@ Fault Codes, and the mgu Store with every iDrive 7 / 8 app): [see the list](#mor
 
 Free for everyone: no licence, no account.
 
-> **New in 1.3.2: NBT EVO with iDrive 4.** Android Auto and Apple CarPlay with NBT Evo ID4 by Kordoff @ Cars Done
+> **New in 1.3.3:**
+> - **EntryNav2: "Not enough space, 0 MB free" is fixed** ([#35](../../issues/35), [#72](../../issues/72), [#80](../../issues/80)). It was a mistake in our app. The head unit keeps some
+>   space for its own system, and the app counted that as full. Just click **Install** again. Please don't delete anything on the head unit.
+> - **Coding (NBT): leave TERMINAL_UI as it is.** We used to say you could switch it on. In some cars that turned the iDrive screen black. CarPlay only needs REMOTE_HMI.
+> - **Apple CarPlay on EntryNav2 0.4.4** by Oğuz Karcan: better touch controller, MAP / MEDIA / COM keys, thumbwheel and call screen.
+>   You have an older one? Click **Uninstall** once, then **Install**.
+> - **Newer add-ons:** HUD Plus 1.1.1 and myNBT Apps 1.4.2.
+> - Tested on simulated head units only, not in a car.
+>
+> **From 1.3.2: NBT EVO with iDrive 4.** Android Auto and Apple CarPlay with NBT Evo ID4 by Kordoff @ Cars Done
 > ([how](#nbt-evo-with-idrive-4-nbt-evo-id4)). Very new: this app's install of it was tried on a simulated head unit only, not in a car.
 >
-> **New in 1.3.1:** on some laptops the app closed at once without a word ([#83](../../issues/83)). It now tries a second way to open its
+> **From 1.3.1:** on some laptops the app closed at once without a word ([#83](../../issues/83)). It now tries a second way to open its
 > window (DirectX instead of OpenGL), and says what is wrong if that fails too. By esysmax. Nothing changes in the car.
 >
 > **From 1.3.0:** the newest CarPlay + Android Auto for the original NBT (2026.12.25.154, by valinet, JayJay3071 and nanaisu).
@@ -27,14 +36,14 @@ Free for everyone: no licence, no account.
 > - **Restarting:** some cars do not react to the volume knob. The app now says what to do then.
 > - **Check** no longer says "All good" when the CarPlay service is not running. It says what to do.
 >
-> **Not fixed yet in 1.3.0:**
+> **Not fixed yet:**
 > - **HUD arrow cut off at the bottom** ([#67](../../issues/67)) and **no sound with some 2012 / 2013 NBT software:** the CarPlay authors have newer
 >   versions for these, still in testing. We add them when they are ready.
 > - **Wireless drops, or does not come back after you change a setting** ([#61](../../issues/61), [#69](../../issues/69)): the new CarPlay version may help, nobody has confirmed it.
 > - **iPhone keeps dropping on the cable:** the steps under **Fixes** help some cars, not all.
 > - **CarPlay does not show up after the install** ([#71](../../issues/71), [#73](../../issues/73)): often the coding, Check tells you which. Some cars are still unsolved.
 > - **CIC: CarPlay stops after 40 to 60 minutes** ([#74](../../issues/74)). **MINI F56: "No signal" for some seconds at the start** ([#65](../../issues/65)).
-> - **EntryNav2 with full storage** ([#35](../../issues/35), [#72](../../issues/72)). **SSH that no unlock opens** ([#76](../../issues/76)).
+> - **SSH that no unlock opens** ([#76](../../issues/76), [#94](../../issues/94)).
 > - **Never tried in a real car yet:** this version was tested on simulated head units only.
 >
 > **From 1.2.6** (fixes by esysmax):
@@ -133,7 +142,8 @@ debug serial port; here they run over the SSH the HU Tool stick opens, so no ser
    Update software. iDrive then says "Operation currently not available" (or another error): normal. Leave the stick
    in for 10 minutes, ignition on. Then click **Reboot head unit** (same page; or hold the volume knob about 30 seconds, some cars do not react to that), stick still in. About 2 minutes later
    SSH answers on port 31 and the app finds it. No green light after 5 minutes: do this step again. Still nothing: leave the stick in with the ignition on for 30 minutes, no restart (one
-   owner's NBT needed that).
+   owner's NBT needed that). The app still finds no head unit, and the volume knob does nothing? Ignition off, lock the car, leave it for 30 minutes, then connect
+   again: that worked for an owner in [#1](../../issues/1).
 4. **Make SSH permanent**: the app types the guide's lines in `sysetshell` (`connect`, `login Diagnose`,
    `setk SYS_DEBUG=0x01`, `store`), reads the value back and stores only if every answer was clean. Then Install.
    Afterwards: stick out, lock the car and let it sleep; from then on SSH answers on port 22 without the stick.
@@ -199,6 +209,11 @@ On the car's screen hold **BACK**, press **OPTION**, then **Settings** > **Sound
 
 Since 1.3.0 the NBT uses only phones you ticked. Do it once per phone: phone in, hold **BACK**, press **OPTION**, then
 **Settings** > **Connections** > **Wired** (or **Wireless**) and tick it. The Radxa board counts as a phone on the cable: tick it too.
+
+### Phone calls from iDrive while CarPlay runs (NBT)
+
+Speed dial or the iDrive phone menu does nothing while CarPlay is on ([#91](../../issues/91))? Hold **BACK**, press **OPTION**, then **Settings** >
+**Advanced** > turn **Maintain Bluetooth** on, then **Reboot head unit**. The phone then stays on the car's own Bluetooth. We have not tried this in a car.
 
 ### The NBT restarts again and again
 
@@ -301,7 +316,7 @@ NBT-CarPlay install|check|logs|reboot|uninstall|radxa-sd|radxa-setup|radxa-check
 1. Windows laptop on its charger, ENET cable from the laptop to the car's OBD port.
 2. Car battery good (or a charger on it), ignition ON, iDrive fully started.
 3. SSH open on the NBT. A stock NBT has it closed: open it once with the **NBT Open SSH** page (HU Tool unlock file on a USB stick in the NBT's USB port, armrest), or with FeatureInstaller and a feature code (FC). Not sure? Click **Save logs**: with no head unit it saves a connection report that says what is missing.
-4. Coding: REMOTE_HMI on in HU_NBT (E-Sys; save the old coding first). TERMINAL_UI too if your NBT has it: some don't, and CarPlay works there with REMOTE_HMI alone. If your tool refuses TERMINAL_UI, leave it: never force it.
+4. Coding: REMOTE_HMI on in HU_NBT (E-Sys; save the old coding first). Leave TERMINAL_UI as it is: CarPlay does not need it, and switching it on turned the iDrive screen black in some cars.
 5. Click **Check** first, then **Install** on your app in the Apps list. Keep the ignition on 2 minutes after the restart.
 6. Stick out, iPhone in (unlocked), tap Trust. The first connection takes up to 3 minutes.
 
@@ -342,6 +357,10 @@ needed any more.
 
 It does not connect? **Check** says what is missing (no phone ticked, no supported stick), **Save logs** has the wireless logs, without
 passwords and whole Bluetooth addresses.
+
+**Android phone does not start wireless, or asks for a Wi-Fi password?** Never join the car's Wi-Fi by hand: the phone gets the password over
+Bluetooth. Forget that Wi-Fi and the car on the phone, set **Start Android Auto automatically** to **Always** in the phone's Android Auto
+settings, then pair again and tick the phone (step 5). This helped another owner; it does not help everyone.
 
 **The old wireless add-on (nbt-wireless, app versions up to 1.2.6)** works only with the CarPlay version before this one. Install takes it off by itself.
 If the car asks again, pair the phone once more.
@@ -423,7 +442,7 @@ with it ([issue #11](https://github.com/oguzkarcan/EntryNav2-CarPlay/issues/11))
 Uninstall.
 - Its SSH must already be open. The app logs in by itself with EntryNav2's public default password; if your head unit has another one (from BMW or your SSH unlock), type it in the app.
 - Install runs the project's own steps, the ones its README and its own iPhone installer use: the official release
-  archive (version 0.4.3, sha256 checked) goes to the head unit's memory and is unpacked there, the package's
+  archive (version 0.4.4, sha256 checked) goes to the head unit's memory and is unpacked there, the package's
   compatibility check runs (one blocking point and nothing is installed), its installer rehearses, then installs in
   safe mode. That installer backs up every file it changes. The files are read back and the head unit restarts (the
   screen can stay black about 3 minutes).
@@ -518,7 +537,7 @@ release, checked and never changed; **Install** puts it on, **Remove** takes it 
 
 | App | Head unit | What it does | After install |
 |---|---|---|---|
-| [myNBT Apps](https://github.com/Kammelleon/myNBT-iD4-Apps) by Kammelleon | NBT (iDrive 4) | Performance dashboard, acceleration timer, trip and fuel, G-Force, temperatures, boost and torque, tuning health, fault codes (read and clear), xDrive on / off (parked, in P). Needs `REMOTE_HMI` and `TERMINAL_UI` coded. | **Open app manager** opens its author's own manager (checked, unchanged): Auto-connect, root password, Connect, pick an app, Install, Restart NBT, ignition on for 2 minutes. Then **Vehicle information** in iDrive. Leave its **Android Auto and CarPlay** alone: it would replace the CarPlay installed here. |
+| [myNBT Apps](https://github.com/Kammelleon/myNBT-iD4-Apps) by Kammelleon | NBT (iDrive 4) | Performance dashboard, acceleration timer, trip and fuel, G-Force, temperatures, boost and torque, tuning health, fault codes (read and clear), xDrive on / off (parked, in P). Needs `REMOTE_HMI` coded; leave `TERMINAL_UI` as it is. | **Open app manager** opens its author's own manager (checked, unchanged): Auto-connect, root password, Connect, pick an app, Install, Restart NBT, ignition on for 2 minutes. Then **Vehicle information** in iDrive. Leave its **Android Auto and CarPlay** alone: it would replace the CarPlay installed here. |
 | [NBT Evo ID4](https://github.com/cars-done/NBT-EVO-ID4-AACP) by Kordoff @ Cars Done | NBT EVO with **iDrive 4** only | Android Auto and Apple CarPlay, by cable or wireless. Very new. | [How](#nbt-evo-with-idrive-4-nbt-evo-id4) |
 | [HUD Plus](https://github.com/LeongKY/HUD-Plus) by LeongKY | NBT EVO with the factory HUD | More head-up display pages: shift light, navigation, driving data. The HUD layout (wide F15 or F30) is found by itself. Tested on X5 F15 and 3 Series F30. | My Vehicle > HUD Plus > tick **HUD+ Enable**. Untick it before you update or remove. |
 | [ID6 Apps](https://github.com/CalgonDD/Custom-ID6-Apps) by CalgonDD | NBT EVO, iDrive 6 | 18 apps in 36 looks: boost, shift light, temperatures, tyres, fault codes, service history, 0-100 timer and more. | **Open installer** opens its author's own installer (checked, unchanged): Find car, add your apps, Install, restart iDrive with the volume knob. About 780 MB the first time: click it once at home. Leave **Strobe** (MStrobe) and **MApps** off: they flash the car's outside lights. **xDrive** and **DPF** are test versions that change things on the car (xDrive, particle filter) and were never tried on a car they are made for. |
@@ -710,7 +729,7 @@ car and SSH by itself and says which one it is (E11 to E15).
 You are at home; the customer is at the car with their own laptop.
 
 - The customer needs: a Windows laptop on its charger, an ENET cable (OBD to laptop), a good car battery, the ignition
-  on, SSH open (FeatureInstaller, or the HU Tool SSH stick in the NBT's USB port), and REMOTE_HMI coded on, TERMINAL_UI too if the NBT has it (you can code that remotely).
+  on, SSH open (FeatureInstaller, or the HU Tool SSH stick in the NBT's USB port), and REMOTE_HMI coded on (you can code that remotely); leave TERMINAL_UI as it is.
 
 ### Way A: the installer stays on your PC
 
